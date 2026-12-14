@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f1724" />
+  <title>Online Bingo</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23ffb703%22/><text x=%2250%22 y=%2266%22 font-size=%2248%22 font-weight=%22900%22 text-anchor=%22middle%22 font-family=%22sans-serif%22>B</text></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="conn-banner" class="banner hidden">Connection lost. Reconnecting…</div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Gate: create / join / watch -->
+  <main id="screen-gate" class="screen">
+    <div class="lobby-card">
+      <h1 class="logo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></h1>
+      <p class="subtitle">Real-time multiplayer bingo. No server, no sign-up.</p>
+      <label>Your name
+        <input id="name-input" maxlength="20" autocomplete="nickname" placeholder="e.g. Sam" />
+      </label>
+      <button id="create-btn" class="btn primary">Create table</button>
+      <div class="divider"><span>or join one</span></div>
+      <div class="join-row">
+        <input id="code-input" maxlength="4" placeholder="CODE" autocomplete="off" />
+        <button id="join-btn" class="btn">Join</button>
+      </div>
+      <p class="gate-note"><button id="watch-btn" class="link-btn" type="button">Watch a table</button> (spectator, e.g. on a TV)</p>
+    </div>
+  </main>
+
+  <!-- Connecting -->
+  <main id="screen-connecting" class="screen hidden" style="display:grid;place-items:center;padding:24px">
+    <div class="center-card">
+      <h2 id="connecting-title">Joining…</h2>
+      <p id="join-status-text" class="muted">Connecting to the host…</p>
+      <button id="back-btn" class="btn" type="button">Back</button>
+    </div>
+  </main>
+
+  <!-- Table -->
+  <main id="screen-room" class="screen hidden">
+    <header class="topbar">
+      <div class="room-id">
+        Table <strong id="room-code">----</strong>
+        <button id="copy-link-btn" class="btn small" title="Copy invite link">Copy invite</button>
+        <button id="copy-watch-btn" class="btn small ghost" title="Copy spectator link">Copy watch link</button>
+      </div>
+      <div id="phase-label" class="phase"></div>
+      <button id="leave-btn" class="btn small ghost">Leave</button>
+    </header>
+
+    <div class="layout">
+      <section class="col-left">
+        <div class="panel">
+          <h2>Players <span id="player-count"></span></h2>
+          <ul id="player-list" class="player-list"></ul>
+        </div>
+
+        <div id="host-panel" class="panel hidden">
+          <h2>Host controls</h2>
+          <label>Win pattern <select id="pattern-select"></select></label>
+          <label>Calling speed
+            <select id="interval-select">
+              <option value="2500">Fast (2.5s)</option>
+              <option value="4000" selected>Normal (4s)</option>
+              <option value="7000">Relaxed (7s)</option>
+              <option value="0">Manual (I call each number)</option>
+            </select>
+          </label>
+          <div class="host-buttons">
+            <button id="start-btn" class="btn primary">Start game</button>
+            <button id="call-btn" class="btn hidden">Call next number</button>
+            <button id="pause-btn" class="btn hidden">Pause</button>
+            <button id="resume-btn" class="btn hidden">Resume</button>
+            <button id="lobby-btn" class="btn ghost hidden">Back to lobby</button>
+          </div>
+          <p class="muted" style="font-size:.8rem;margin:12px 0 0">You are the server: keep this tab open.</p>
+        </div>
+        <div id="guest-wait" class="panel hint hidden"></div>
+
+        <div class="panel chat-panel">
+          <h2>Table talk</h2>
+          <ul id="chat-log" class="chat-log"></ul>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" maxlength="200" placeholder="Say something…" autocomplete="off" />
+            <button class="btn small">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="col-main">
+        <div class="caller panel">
+          <div class="ball-wrap">
+            <div id="current-ball" class="ball empty">–</div>
+            <div class="caller-meta">
+              <div id="call-count">0 / 75 called</div>
+              <div id="recent-calls" class="recent"></div>
+            </div>
+          </div>
+          <div id="pattern-label" class="pattern-label"></div>
+        </div>
+
+        <div class="card-area">
+          <div class="bingo-card">
+            <div class="card-head"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+            <div class="card-grid" id="card-grid"></div>
+          </div>
+          <div class="card-actions">
+            <button id="bingo-btn" class="btn bingo" disabled>BINGO!</button>
+            <label class="toggle"><input type="checkbox" id="auto-daub" /> Auto-daub</label>
+            <div id="lock-note" class="lock-note"></div>
+          </div>
+        </div>
+        <div id="spectator-note" class="spectator-note hidden">Watching as a spectator. Cards are private.</div>
+      </section>
+
+      <section class="col-right panel">
+        <h2>Called numbers</h2>
+        <div id="board" class="board"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="winner-overlay" class="overlay hidden">
+    <div class="overlay-card">
+      <h2 id="winner-title">BINGO!</h2>
+      <p id="winner-text"></p>
+      <button id="overlay-close" class="btn">Close</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
