@@ -1,0 +1,17 @@
+{
+  "name": "online-bingo",
+  "version": "2.0.0",
+  "description": "Serverless multiplayer Bingo: host-authoritative engine in the host's browser, MQTT over WSS + BroadcastChannel networking (same design as OnlinePoker).",
+  "license": "GPL-3.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "node tools/serve.js",
+    "broker": "node tools/dev-broker.js"
+  },
+  "devDependencies": {
+    "aedes": "^0.51.3",
+    "mqtt": "^5.10.1",
+    "websocket-stream": "^5.5.2"
+  }
+}
