@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  // Networking mirrors OnlinePoker: the host's browser runs the game engine, guests
+  // Networking: the host's browser runs the game engine, guests
   // send commands to it over MQTT-over-WSS (or BroadcastChannel for tabs in the same
   // browser), and the host publishes each player's private view on a per-player topic.
 
