@@ -1,8 +1,9 @@
 # BINGO
 
-A serverless multiplayer **75-ball Bingo** game for 2-50 players. It uses the same networking design as
-[OnlinePoker](https://github.com/thakshak/OnlinePoker): the **host's browser is the game server**, and everyone else
-talks to it over **MQTT over WSS** (or `BroadcastChannel` for tabs in the same browser). There is no backend to run.
+**Play now: https://thakshak.github.io/BINGO/**
+
+A serverless multiplayer **75-ball Bingo** game for 2-50 players. The **host's browser is the game server**, and
+everyone else talks to it over **MQTT over WSS** (or `BroadcastChannel` for tabs in the same browser). There is no backend to run.
 
 ## How to play
 1. Open the game, enter your name and click **Create table**. You get a 4-character table code.

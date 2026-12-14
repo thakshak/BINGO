@@ -1,7 +1,7 @@
 /* Bingo game engine: pure rules + room state, no networking.
  *
- * The host's browser owns one BingoEngine instance (like the Rust/WASM engine in
- * OnlinePoker). Guests send commands, the host runs `dispatch`, and then publishes
+ * The host's browser owns one BingoEngine instance. Guests send commands, the host
+ * runs `dispatch`, and then publishes
  * a per-player `viewForPlayer` so nobody receives another player's card.
  *
  * Works in the browser (window.BingoEngine) and in Node (module.exports) for tests.
